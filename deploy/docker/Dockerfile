@@ -71,17 +71,21 @@ LABEL org.opencontainers.image.source="https://github.com/spectrayan/spector"
 LABEL org.opencontainers.image.licenses="Apache-2.0 AND BSL-1.1"
 
 # Install tini and curl (health checks), no Nginx needed; apply latest OS security patches
-ARG SECURITY_PATCH_EPOCH=2026-10-19
-RUN apt-get update && apt-get dist-upgrade -y --no-install-recommends \
+ARG SECURITY_PATCH_EPOCH=2026-12-22
+RUN : "${SECURITY_PATCH_EPOCH}" \
+    && apt-get update && apt-get -o APT::Get::Always-Include-Phased-Updates=true dist-upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
     tini \
     curl \
     ca-certificates \
-    && apt-get --only-upgrade install -y \
+    && apt-get -o APT::Get::Always-Include-Phased-Updates=true --only-upgrade install -y \
     curl \
     libcurl4t64 \
     libpng16-16t64 \
     perl-base \
+    passwd \
+    login.defs \
+    dpkg \
     gpgv \
     libexpat1 \
     openssl \
@@ -104,12 +108,16 @@ RUN chown -R 1000:1000 /app
 COPY --chown=1000:1000 --from=builder-gateway /build/spector-gateway.jar /app/spector-gateway.jar
 
 # Re-apply latest OS security patches after artifact copy so BuildKit cache never pins stale CVEs
-RUN apt-get update && apt-get dist-upgrade -y --no-install-recommends \
-    && apt-get --only-upgrade install -y \
+RUN : "${SECURITY_PATCH_EPOCH}" \
+    && apt-get update && apt-get -o APT::Get::Always-Include-Phased-Updates=true dist-upgrade -y --no-install-recommends \
+    && apt-get -o APT::Get::Always-Include-Phased-Updates=true --only-upgrade install -y \
     curl \
     libcurl4t64 \
     libpng16-16t64 \
     perl-base \
+    passwd \
+    login.defs \
+    dpkg \
     gpgv \
     libexpat1 \
     openssl \
@@ -153,19 +161,24 @@ LABEL org.opencontainers.image.source="https://github.com/spectrayan/spector"
 LABEL org.opencontainers.image.licenses="Apache-2.0 AND BSL-1.1"
 
 # Install Nginx, tini, and network utilities, and upgrade packages with known vulnerabilities
-ARG SECURITY_PATCH_EPOCH=2026-10-19
-RUN apt-get update && apt-get dist-upgrade -y --no-install-recommends \
+ARG SECURITY_PATCH_EPOCH=2026-12-22
+RUN : "${SECURITY_PATCH_EPOCH}" \
+    && apt-get update && apt-get -o APT::Get::Always-Include-Phased-Updates=true dist-upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
     nginx \
     tini \
     curl \
     wget \
     ca-certificates \
-    && apt-get --only-upgrade install -y \
+    && apt-get -o APT::Get::Always-Include-Phased-Updates=true --only-upgrade install -y \
     curl \
     libcurl4t64 \
     libpng16-16t64 \
     perl-base \
+    passwd \
+    login.defs \
+    dpkg \
+    wget \
     gpgv \
     libexpat1 \
     openssl \
@@ -197,13 +210,18 @@ COPY --chown=1000:1000 --from=builder-cortex /build/dist/spector-cortex/browser/
 COPY --chown=1000:1000 deploy/docker/spector-docker.yml /app/spector.yml
 COPY --chown=1000:1000 deploy/docker/nginx.conf /etc/nginx/spector-nginx.conf
 COPY --chown=1000:1000 deploy/docker/entrypoint.sh /app/entrypoint.sh
-RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh \
-    && apt-get update && apt-get dist-upgrade -y --no-install-recommends \
-    && apt-get --only-upgrade install -y \
+RUN : "${SECURITY_PATCH_EPOCH}" \
+    && sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh \
+    && apt-get update && apt-get -o APT::Get::Always-Include-Phased-Updates=true dist-upgrade -y --no-install-recommends \
+    && apt-get -o APT::Get::Always-Include-Phased-Updates=true --only-upgrade install -y \
     curl \
     libcurl4t64 \
     libpng16-16t64 \
     perl-base \
+    passwd \
+    login.defs \
+    dpkg \
+    wget \
     gpgv \
     libexpat1 \
     openssl \

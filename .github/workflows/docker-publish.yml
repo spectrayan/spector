@@ -63,6 +63,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: spector-smoke:test
+          build-args: |
+            SECURITY_PATCH_EPOCH=${{ github.run_id }}
           cache-from: type=gha
 
       - name: Smoke test Synapse image
@@ -166,6 +168,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SECURITY_PATCH_EPOCH=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -212,6 +216,8 @@ jobs:
           platforms: linux/amd64
           load: true
           tags: gateway-smoke:test
+          build-args: |
+            SECURITY_PATCH_EPOCH=${{ github.run_id }}
           cache-from: type=gha
 
       - name: Smoke test Gateway image
@@ -249,5 +255,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            SECURITY_PATCH_EPOCH=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
