@@ -49,6 +49,8 @@ jobs:
           file: deploy/docker/Dockerfile
           load: true
           tags: spector:scan-target
+          build-args: |
+            SECURITY_PATCH_EPOCH=${{ github.run_id }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

@@ -25,12 +25,18 @@ LABEL org.opencontainers.image.source="https://github.com/spectrayan/spector"
 LABEL org.opencontainers.image.licenses="Apache-2.0 AND BSL-1.1"
 
 # Apply OS security updates and create non-root user
-RUN apt-get update && apt-get dist-upgrade -y --no-install-recommends \
-    && apt-get --only-upgrade install -y \
+ARG SECURITY_PATCH_EPOCH=2026-12-22
+RUN : "${SECURITY_PATCH_EPOCH}" \
+    && apt-get update && apt-get -o APT::Get::Always-Include-Phased-Updates=true dist-upgrade -y --no-install-recommends \
+    && apt-get -o APT::Get::Always-Include-Phased-Updates=true --only-upgrade install -y \
     curl \
     libcurl4t64 \
     libpng16-16t64 \
     perl-base \
+    passwd \
+    login.defs \
+    dpkg \
+    wget \
     gpgv \
     libexpat1 \
     openssl \
