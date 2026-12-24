@@ -23,6 +23,8 @@ import com.spectrayan.spector.memory.SpectorMemoryAdmin;
 import com.spectrayan.spector.kernel.api.MemorySource;
 import com.spectrayan.spector.kernel.api.EpisodeRecord;
 import com.spectrayan.spector.memory.cortex.metamemory.MemoryInsight;
+import com.spectrayan.spector.memory.index.IndexPlaneCoordinator;
+import com.spectrayan.spector.memory.index.IndexReconcileEngine;
 import com.spectrayan.spector.memory.model.CognitiveProfile;
 import com.spectrayan.spector.memory.model.CognitiveRecord;
 import com.spectrayan.spector.memory.model.CognitiveResult;
@@ -474,6 +476,16 @@ public class ObservedSpectorMemory extends ObservableComponent implements Specto
     @Override
     public SpectorMemoryAdmin admin() {
         return delegate.admin();
+    }
+
+    @Override
+    public IndexPlaneCoordinator indexPlaneCoordinator() {
+        return delegate.indexPlaneCoordinator();
+    }
+
+    @Override
+    public IndexReconcileEngine indexReconcileEngine() {
+        return delegate.indexReconcileEngine();
     }
 
     @Override

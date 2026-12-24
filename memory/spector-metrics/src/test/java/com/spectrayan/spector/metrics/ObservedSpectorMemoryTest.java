@@ -18,6 +18,8 @@ package com.spectrayan.spector.metrics;
 import com.spectrayan.spector.commons.concurrent.MemoryScope;
 import com.spectrayan.spector.memory.SpectorMemory;
 import com.spectrayan.spector.kernel.api.MemorySource;
+import com.spectrayan.spector.memory.index.IndexPlaneCoordinator;
+import com.spectrayan.spector.memory.index.IndexReconcileEngine;
 import com.spectrayan.spector.memory.model.CognitiveResult;
 import com.spectrayan.spector.kernel.api.MemoryType;
 import com.spectrayan.spector.memory.model.RecallOptions;
@@ -41,6 +43,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -230,5 +233,23 @@ class ObservedSpectorMemoryTest {
                 .hasLowCardinalityKeyValue("spector.namespace", "ns-acme-1")
                 .hasLowCardinalityKeyValue("spector.tenant", "tenant-acme")
                 .hasHighCardinalityKeyValue("spector.session_id", "sess-tenant");
+    }
+
+    @Test
+    @DisplayName("indexPlaneCoordinator() returns the delegate's coordinator")
+    void testIndexPlaneCoordinatorDelegates() {
+        IndexPlaneCoordinator coordinator = mock(IndexPlaneCoordinator.class);
+        when(delegate.indexPlaneCoordinator()).thenReturn(coordinator);
+
+        assertThat(memory.indexPlaneCoordinator()).isSameAs(coordinator);
+    }
+
+    @Test
+    @DisplayName("indexReconcileEngine() returns the delegate's engine")
+    void testIndexReconcileEngineDelegates() {
+        IndexReconcileEngine engine = mock(IndexReconcileEngine.class);
+        when(delegate.indexReconcileEngine()).thenReturn(engine);
+
+        assertThat(memory.indexReconcileEngine()).isSameAs(engine);
     }
 }
