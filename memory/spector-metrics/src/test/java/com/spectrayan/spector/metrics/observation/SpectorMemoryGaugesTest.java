@@ -15,17 +15,25 @@
  */
 package com.spectrayan.spector.metrics.observation;
 
+import com.spectrayan.spector.config.ObservabilityConfig;
 import com.spectrayan.spector.memory.SpectorMemory;
 import com.spectrayan.spector.memory.index.IndexPlaneCoordinator;
+import com.spectrayan.spector.memory.index.IndexStats;
+import com.spectrayan.spector.memory.index.ManagedIndex;
+import com.spectrayan.spector.metrics.ObservedSpectorMemory;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import io.micrometer.observation.ObservationRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -195,5 +203,39 @@ class SpectorMemoryGaugesTest {
 
         assertThat(gauge).isNotNull();
         assertThat(gauge.value()).isEqualTo(77.0);
+    }
+
+    @Test
+    @DisplayName("Index plane gauges are registered through an ObservedSpectorMemory wrapper")
+    void indexPlaneGauges_registeredThroughObservedMemory() {
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        ManagedIndex index = mock(ManagedIndex.class);
+        when(index.name()).thenReturn("BM25");
+        when(index.stats()).thenReturn(new IndexStats(100L, 200L, 300L, 4L, 5L));
+        when(index.generation()).thenReturn(4L);
+        IndexPlaneCoordinator coordinator = mock(IndexPlaneCoordinator.class);
+        when(coordinator.quarantinedCount()).thenReturn(2);
+        when(coordinator.registeredIndexes()).thenReturn(List.of(index));
+        when(mockMemory.indexPlaneCoordinator()).thenReturn(coordinator);
+
+        SpectorMemory observed = new ObservedSpectorMemory(
+                mockMemory, ObservationRegistry.create(), ObservabilityConfig.DEFAULT);
+        new SpectorMemoryGauges(observed, "ns-observed", "acme").bindTo(registry);
+
+        assertGauge(registry, "spector.index.hypergraph.quarantined.vertices", 2.0);
+        assertGauge(registry, "spector.memory.index.entries", 300.0);
+        assertGauge(registry, "spector.memory.index.heap.bytes", 100.0);
+        assertGauge(registry, "spector.memory.index.off_heap.bytes", 200.0);
+        assertGauge(registry, "spector.memory.index.generation", 4.0);
+    }
+
+    private static void assertGauge(SimpleMeterRegistry registry, String name, double expected) {
+        Gauge gauge = registry.find(name)
+                .tag("spector.namespace", "ns-observed")
+                .tag("spector.tenant", "acme")
+                .gauge();
+
+        assertThat(gauge).as(name).isNotNull();
+        assertThat(gauge.value()).as(name).isEqualTo(expected);
     }
 }
